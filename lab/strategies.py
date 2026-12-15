@@ -112,6 +112,10 @@ def ema_cross(f):
     return nz(cross_up(f["ema9"], f["ema21"])), f["low6"] - 0.1 * f["atr"]
 
 
+def ema15_50_adx(f):
+    return nz(cross_up(f["ema15"], f["ema50"])) & (f["adx"] >= 25), f["low6"] - 0.2 * f["atr"]
+
+
 def ema20_pullback(f):
     return (f["l"] <= f["ema20"]) & (f["c"] > f["ema20"]) & (f["c"] > f["o"]) & (f["ema20"] > f["ema50"]), f["low3"] - 0.2 * f["atr"]
 
@@ -283,6 +287,7 @@ STRATEGIES = {
     "Inside bar break": inside_break, "Afternoon HOD": afternoon_hod,
     # VWAP / MAs / momentum
     "VWAP pullback": vwap_pullback, "VWAP reclaim": vwap_reclaim, "EMA 9/21 cross": ema_cross,
+    "EMA 15/50 + ADX": ema15_50_adx,
     "EMA20 pullback": ema20_pullback, "Supertrend flip": supertrend_flip, "MACD cross": macd_cross,
     "RSI pullback": rsi_pullback, "RSI2 dip": rsi2_dip, "ADX trend": adx_trend, "Heikin-Ashi": heikin_ashi,
     "VWAP+EMA+RSI": momentum_combo, "ORB+VWAP+RVOL": orb_vwap_rvol, "RS pullback": rs_pullback,

@@ -50,9 +50,32 @@ html.dark{filter:invert(.92) hue-rotate(180deg)}
 #src .st i{width:9px;height:9px;border-radius:50%;background:#f59e0b;display:inline-block}
 #src .st i.on{background:#22c55e;box-shadow:0 0 0 4px rgba(34,197,94,.2)}
 #src .how{border:0;background:none;color:#93c5fd;font:600 12.5px Inter,system-ui,sans-serif;cursor:pointer;text-decoration:underline;padding:0}
+#src .tgbtn{display:flex;align-items:center;gap:6px;border:1.5px solid #334155;background:rgba(15,23,42,.5);color:#e2e8f0;border-radius:10px;padding:7px 12px;cursor:pointer;font:600 12.5px Inter,system-ui,sans-serif}
+#src .tgbtn:hover{border-color:#64748b}
+#src .tgbtn.on{border-color:#22c55e;background:rgba(34,197,94,.16);color:#dcfce7}
+#src .tgbtn i{width:8px;height:8px;border-radius:50%;background:#64748b;display:inline-block}
+#src .tgbtn.on i{background:#22c55e}
 /* Live prices: choose the data source */
-#lpm{position:fixed;inset:0;z-index:200;display:none;align-items:flex-start;justify-content:center;background:rgba(15,20,30,.45);overflow:auto;padding:40px 16px}
-#lpm.on{display:flex}
+#lpm,#tgm{position:fixed;inset:0;z-index:200;display:none;align-items:flex-start;justify-content:center;background:rgba(15,20,30,.45);overflow:auto;padding:40px 16px}
+#lpm.on,#tgm.on{display:flex}
+#tgm .box{width:min(540px,100%);background:#fff;border-radius:14px;box-shadow:0 30px 80px -30px rgba(0,0,0,.5);font:13px/1.5 Inter,system-ui,sans-serif;color:#141a26}
+#tgm .hd{display:flex;align-items:center;gap:12px;padding:18px 22px;border-bottom:1px solid #e6e9ef}
+#tgm .hd h2{margin:0;font:700 18px Inter,system-ui,sans-serif;flex:1}
+#tgm .x{border:0;background:none;font-size:22px;line-height:1;color:#6b7487;cursor:pointer;padding:4px 8px}
+#tgm .body{padding:18px 22px;display:flex;flex-direction:column;gap:10px}
+#tgm .now{padding:10px 14px;background:#f6f8fa;border:1px solid #e6e9ef;border-radius:10px;font-size:12.5px;color:#3d4657}
+#tgm label{display:block;font-weight:600;font-size:12px;margin:6px 0 4px}
+#tgm input,#tgm select{width:100%;box-sizing:border-box;font:13px "JetBrains Mono",monospace;border:1px solid #cfd5df;border-radius:8px;padding:8px 10px;background:#fff}
+#tgm .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#tgm .chk{display:flex;align-items:center;gap:8px;font-weight:600;font-size:13px;margin:4px 0;cursor:pointer}
+#tgm .chk input{width:auto}
+#tgm .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding-top:6px}
+#tgm .btn{font:600 13px Inter,system-ui,sans-serif;border-radius:8px;padding:9px 14px;cursor:pointer;border:1px solid #cfd5df;background:#fff;color:#141a26}
+#tgm .btn.p{background:#2563eb;border-color:#2563eb;color:#fff}
+#tgm .btn:disabled{opacity:.55;cursor:default}
+#tgm .msg{font-size:12.5px;border-radius:8px;padding:8px 10px;display:none}
+#tgm .msg.ok{display:block;background:#e7f6ec;color:#17603a}
+#tgm .msg.err{display:block;background:#fdecee;color:#9f1d2c}
 #lpm .box{width:min(980px,100%);background:#fff;border-radius:14px;box-shadow:0 30px 80px -30px rgba(0,0,0,.5);font:13px/1.5 Inter,system-ui,sans-serif;color:#141a26}
 #lpm .hd{display:flex;align-items:center;gap:12px;padding:18px 22px;border-bottom:1px solid #e6e9ef}
 #lpm .hd h2{margin:0;font:700 18px Inter,system-ui,sans-serif;flex:1}
@@ -148,6 +171,39 @@ html.dark{filter:invert(.92) hue-rotate(180deg)}
   </div>
  </div>
 </div>
+<div id="tgm" role="dialog" aria-modal="true" aria-labelledby="tgt">
+ <div class="box">
+  <div class="hd"><h2 id="tgt">Telegram Alerts · Top 3 Gainers &amp; Losers</h2><button class="x" type="button" data-close aria-label="Close">×</button></div>
+  <form id="tgform" class="body" autocomplete="off">
+   <div class="now" id="tgnow">Checking…</div>
+   <label class="chk"><input id="tg-en" name="enabled" type="checkbox"> Enable automatic alerts during NSE market hours (09:15–15:30 IST)</label>
+   <label class="chk"><input id="tg-orb" name="orb_alerts" type="checkbox"> Also alert on ORB + VWAP + RVOL (DIX · 1:1.5) setups</label>
+   <label for="tg-chat">Telegram Chat ID</label>
+   <input id="tg-chat" name="chat_id" type="text" placeholder="-100... or user/group chat id">
+   <label for="tg-tok">Bot Token <span style="font-weight:400;color:#6b7487">(leave blank to keep saved token)</span></label>
+   <input id="tg-tok" name="bot_token" type="password" autocomplete="new-password" placeholder="saved on this computer only">
+   <div class="grid2">
+    <div>
+     <label for="tg-rank">Rank top 3 by</label>
+     <select id="tg-rank" name="rank_by">
+      <option value="pct">% Change vs Prev Close</option>
+      <option value="from_open">% Move Since Open</option>
+     </select>
+    </div>
+    <div>
+     <label for="tg-cool">Min cooldown (seconds)</label>
+     <input id="tg-cool" name="cooldown_sec" type="number" min="30" step="30">
+    </div>
+   </div>
+   <div class="msg" id="tgmsg"></div>
+   <div class="row">
+    <button class="btn p" id="tg-save" type="submit">Save settings</button>
+    <button class="btn" id="tg-test" type="button">Send Top 3 test</button>
+    <button class="btn" id="tg-test-orb" type="button">Send ORB 1:1.5 test</button>
+   </div>
+  </form>
+ </div>
+</div>
 <div id="top">
 <div id="src" role="group" aria-label="Where live prices come from">
  <span class="lbl">Live prices</span>
@@ -156,6 +212,7 @@ html.dark{filter:invert(.92) hue-rotate(180deg)}
   <button class="ch api" id="ch-api" type="button"><span class="tick"></span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span>Your own Angel One API <span class="bdg b">FASTER</span><small>real-time · tick-by-tick, 4 updates a second</small></span></button>
  </div>
  <span class="st"><i id="srcdot"></i><span id="srctxt">Free data</span> · <button class="how" id="srchow" type="button">How it works</button></span>
+ <button class="tgbtn" id="tgbtn" type="button"><i></i><span id="tgtxt">Telegram</span></button>
 </div>
 <div id="disc"><b>Educational software · not investment advice.</b> Everything on this page is computed on your own computer from public data (or your own Angel One feed, if you add it). Patterns and backtests are not recommendations. You are responsible for your own trades.</div>
 </div>
@@ -275,6 +332,75 @@ window.RT = {};
   });
   refresh();
   setInterval(() => { if (m.classList.contains("on") || (S && S.mode === "angel" && S.state !== "live")) refresh(); }, 3000);
+  setInterval(refresh, 30000);
+})();
+// ---------- Telegram Top 3 Gainers & Losers Alerts ----------
+(function telegramAlerts() {
+  const $ = id => document.getElementById(id), m = $("tgm");
+  const post = async (url, body) => {
+    const r = await fetch(url, {method: "POST", headers: {"Content-Type": "application/json", "X-Requested-With": "marketlab"}, body: JSON.stringify(body || {})});
+    let d = {}; try { d = await r.json(); } catch (e) {}
+    if (!r.ok || d.ok === false) throw new Error(d.error || ("HTTP " + r.status));
+    return d;
+  };
+  const say = (t, ok) => { const e = $("tgmsg"); e.className = "msg " + (ok ? "ok" : "err"); e.textContent = t; };
+  function draw(s) {
+    $("tgbtn").classList.toggle("on", !!s.enabled);
+    $("tgtxt").textContent = s.enabled ? `Telegram ON (${s.sent_count || 0})` : "Telegram OFF";
+    $("tg-en").checked = !!s.enabled;
+    $("tg-orb").checked = s.orb_alerts !== false;
+    $("tg-chat").value = s.chat_id || "";
+    $("tg-rank").value = s.rank_by || "pct";
+    $("tg-cool").value = s.cooldown_sec || 180;
+    const tok = s.has_token ? "Token saved" : "No token";
+    const last = s.last_sent ? ` · Last sent: ${s.last_sent}` : "";
+    const err = s.last_error ? `<br><span style="color:#9f1d2c">Last error: ${s.last_error.replace(/[<>&]/g, "")}</span>` : "";
+    $("tgnow").innerHTML = `Status: <b>${s.state || "idle"}</b> · ${tok}${last}${err}`;
+  }
+  async function refresh() { try { draw(await (await fetch("/api/tg/status", {cache: "no-store"})).json()); } catch (e) {} }
+  $("tgbtn").addEventListener("click", () => { m.classList.add("on"); refresh(); });
+  m.addEventListener("click", e => { if (e.target === m || e.target.hasAttribute("data-close")) m.classList.remove("on"); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") m.classList.remove("on"); });
+  $("tgform").addEventListener("submit", async e => {
+    e.preventDefault();
+    const b = $("tg-save");
+    b.disabled = true;
+    try {
+      const payload = {
+        enabled: $("tg-en").checked,
+        orb_alerts: $("tg-orb").checked,
+        chat_id: $("tg-chat").value,
+        rank_by: $("tg-rank").value,
+        cooldown_sec: Number($("tg-cool").value) || 180,
+      };
+      if ($("tg-tok").value.trim()) payload.bot_token = $("tg-tok").value.trim();
+      draw(await post("/api/tg/save", payload));
+      $("tg-tok").value = "";
+      say("Telegram settings saved.", true);
+    } catch (err) { say(err.message, false); }
+    b.disabled = false;
+  });
+  $("tg-test").addEventListener("click", async () => {
+    const b = $("tg-test");
+    b.disabled = true; say("Sending test alert to Telegram…", true);
+    try {
+      const d = await post("/api/tg/test", {});
+      draw(d);
+      say(`Sent! Top gainers: ${(d.gainers || []).join(", ")} | Losers: ${(d.losers || []).join(", ")}`, true);
+    } catch (err) { say(err.message, false); }
+    b.disabled = false;
+  });
+  $("tg-test-orb").addEventListener("click", async () => {
+    const b = $("tg-test-orb");
+    b.disabled = true; say("Checking 15m ORB+VWAP+RVOL (DIX) setups…", true);
+    try {
+      const d = await post("/api/tg/test_orb", {tf: "15m"});
+      draw(d);
+      say(d.count ? `Sent ${d.count} ORB setup(s): ${(d.symbols || []).join(", ")}` : (d.message || "No ORB setups right now."), true);
+    } catch (err) { say(err.message, false); }
+    b.disabled = false;
+  });
+  refresh();
   setInterval(refresh, 30000);
 })();
 (async () => {

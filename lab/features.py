@@ -78,7 +78,7 @@ def build(df, daily, tf_min=5, index_feat=None, sign=1):
 
     tr = np.maximum(h - l, np.maximum(abs(h - shift(c, 1, c[0])), abs(l - shift(c, 1, c[0]))))
     f["atr"] = rma(tr, 14)
-    for n in (9, 20, 21, 50, 200):
+    for n in (9, 15, 20, 21, 50, 200):
         f[f"ema{n}"] = ema(c, n)
     # VWAP per day (indices have no volume: equal weights)
     w = np.where(v > 0, v, 1.0)

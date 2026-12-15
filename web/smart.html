@@ -117,6 +117,26 @@ button.on{background:#eef2ff;border-color:var(--blue);color:var(--blue)}
 
 #tpanel .ton{width:100%;margin-top:6px;font:700 11.5px Inter,sans-serif;color:#fff;background:linear-gradient(90deg,#2563eb,#22a05a);border:0;border-radius:7px;padding:7px 8px;cursor:pointer;transition:transform .15s,box-shadow .15s}
 #tpanel .ton:hover{transform:translateY(-1px);box-shadow:0 6px 14px -8px rgba(37,99,235,.7)}
+#orbscan{margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+#orbscan .ehd{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#orbscan h2{margin:0;font:700 18px "Barlow Condensed",sans-serif;letter-spacing:.5px}
+#orbscan .esub{color:var(--muted);font-size:11px;font-family:Inter,system-ui,sans-serif}
+#orbscan .efilt{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+#orbscan .efilt button{font:600 11px Inter,system-ui,sans-serif;padding:4px 10px;border-radius:16px}
+#orbscan .efilt button.on{background:#141a26;color:#fff;border-color:#141a26}
+#orbscan .etw{overflow-x:auto;margin-top:8px}
+#orbscan table{width:100%;border-collapse:collapse;font-size:11.5px}
+#orbscan th{font:700 10px Inter,system-ui,sans-serif;color:var(--muted);letter-spacing:.4px;text-align:right;padding:6px 8px;border-bottom:1px solid var(--line);text-transform:uppercase;white-space:nowrap}
+#orbscan th:first-child,#orbscan td:first-child,#orbscan th:nth-child(2),#orbscan td:nth-child(2){text-align:left}
+#orbscan td{padding:7px 8px;text-align:right;border-bottom:1px solid #eef1f5;white-space:nowrap}
+#orbscan tbody tr{cursor:pointer;transition:background .15s}
+#orbscan tbody tr:hover{background:#eef3fb}
+#orbscan .sig{display:inline-block;font:700 10.5px Inter,system-ui,sans-serif;border-radius:5px;padding:2px 7px}
+#orbscan .sig.up{background:var(--upbg);color:#17603a}
+#orbscan .sig.dn{background:var(--downbg);color:#9b1c2e}
+#orbscan .sig.st{background:#eef2ff;color:#2563eb}
+#orbscan .sig.done{background:#f1f4f8;color:#6b7385}
+#orbscan .empty{padding:14px 4px;color:var(--muted);font-family:Inter,system-ui,sans-serif;font-size:12px}
 #rpt{margin-top:12px}
 .rp{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fff;animation:rpin .45s ease both}
 @keyframes rpin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -188,6 +208,20 @@ button.on{background:#eef2ff;border-color:var(--blue);color:var(--blue)}
     <div id="tiles"><div class="half" id="hbull"></div><div class="half" id="hbear"></div></div>
   </div>
   <div class="note">Lines: every F&amp;O stock's move since the open (green above, red below), indices dashed. Waterfall: every stock now, strongest at the top; the 20 strongest and 20 weakest connect to their tiles. Hover a line, a bar, a bead or a tile to follow one stock; hover a sector to see its stocks. Click to open its chart. Displacement = move since the open ÷ a normal day's range. Prices 2-3 s behind NSE (indices every 4 s, stocks every 12 s; Sensex 15 min late). A technical screen, not advice.</div>
+  <section id="orbscan">
+    <div class="ehd">
+      <h2>ORB + VWAP + RVOL (DIX) · 1:1.5 R:R F&amp;O SCANNER</h2>
+      <span class="esub" id="orbmeta">Daily trend + Intraday VWAP/EMA + NIFTY aligned + OR15 breakout (RVOL ≥ 1.5×)…</span>
+      <div class="efilt" id="orbfilt">
+        <button type="button" data-tf="5m">5m</button>
+        <button type="button" data-tf="15m" class="on">15m</button>
+        <button type="button" data-f="ALL" class="on">All</button>
+        <button type="button" data-f="LONG">▲ Long</button>
+        <button type="button" data-f="SHORT">▼ Short</button>
+      </div>
+    </div>
+    <div class="etw" id="orbbody"><div class="empty">Scanning ORB + VWAP + RVOL (DIX) setups…</div></div>
+  </section>
 </main>
 <div id="tip"></div>
 <div id="modal"><div class="box" id="mbox">
@@ -673,15 +707,15 @@ load();     // the page's #hash belongs to the Sector Map below
 setInterval(load, 4000);
 
 // ---------- pop-up chart with the smart-money layers, live last candle ----------
-let MC, MS, MV, MD = null, MTF = "5m", MSYM = null, MQ = null;
-const LAY = {ob: true, fvg: true, structure: true, liquidity: true, vwap: true};
-function openChart(sym) { MSYM = sym; MTF = isIdx(sym) ? "5m" : "1d"; $("modal").style.display = "flex"; $("tip").style.display = "none"; loadChart(); clearInterval(MQ); MQ = setInterval(liveCandle, 3000); }
+let MC, MS, MV, ME15, ME50, MD = null, MTF = "5m", MSYM = null, MQ = null;
+const LAY = {ob: true, fvg: true, structure: true, liquidity: true, vwap: true, ema: false};
+function openChart(sym, opts = {}) { MSYM = sym; MTF = opts.tf || (isIdx(sym) ? "5m" : "1d"); if (opts.ema != null) LAY.ema = !!opts.ema; $("modal").style.display = "flex"; $("tip").style.display = "none"; loadChart(); clearInterval(MQ); MQ = setInterval(liveCandle, 3000); }
 function closeChart() { $("modal").style.display = "none"; clearInterval(MQ); render(); }
 $("mx").onclick = closeChart; $("modal").onclick = e => { if (e.target.id === "modal") closeChart(); };
 addEventListener("keydown", e => { if (e.key === "Escape") closeChart(); });
 function bar() {
   $("mtfs").innerHTML = [["1m", "1m"], ["5m", "5m"], ["15m", "15m"], ["60m", "1H"], ["1d", "D"]].map(([k, l]) => `<button data-tf="${k}" class="${k === MTF ? "on" : ""}">${l}</button>`).join(" ");
-  $("mlay").innerHTML = [["ob", "Order block"], ["fvg", "Fair value gaps"], ["structure", "Structure"], ["liquidity", "Liquidity"], ["vwap", "VWAP"], ["trades", "Trades"]].map(([k, l]) => `<button data-l="${k}" class="${LAY[k] ? "on" : ""}">${l}</button>`).join(" ");
+  $("mlay").innerHTML = [["ob", "Order block"], ["fvg", "Fair value gaps"], ["structure", "Structure"], ["liquidity", "Liquidity"], ["vwap", "VWAP"], ["ema", "EMA 15/50"], ["trades", "Trades"]].map(([k, l]) => `<button data-l="${k}" class="${LAY[k] ? "on" : ""}">${l}</button>`).join(" ");
 }
 $("mtfs").onclick = e => { if (e.target.dataset.tf) { MTF = e.target.dataset.tf; loadChart(); } };
 $("mlay").onclick = e => { const k = e.target.dataset.l; if (k) { LAY[k] = !LAY[k]; bar(); layers(); if (k === "trades") tload(); } };
@@ -702,6 +736,8 @@ async function loadChart() {
       localization: {timeFormatter: t => new Date(t * 1000).toLocaleString("en-IN", {timeZone: "Asia/Kolkata", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit"})}});
     MS = MC.addCandlestickSeries({upColor: "#2f9e5f", downColor: "#d6455d", borderVisible: false, wickUpColor: "#2f9e5f", wickDownColor: "#d6455d"});
     MV = MC.addLineSeries({color: "#3b5bdb", lineWidth: 1, lineStyle: 2, priceLineVisible: false, lastValueVisible: false});
+    ME15 = MC.addLineSeries({color: "#f59e0b", lineWidth: 1.5, priceLineVisible: false, lastValueVisible: false});
+    ME50 = MC.addLineSeries({color: "#7c3aed", lineWidth: 1.5, priceLineVisible: false, lastValueVisible: false});
     new ResizeObserver(() => MC.applyOptions({width: $("mc").clientWidth, height: $("mc").clientHeight})).observe($("mc"));
     requestAnimationFrame(over);
   }
@@ -728,9 +764,22 @@ async function liveCandle(given) {
   } catch (e) {}
 }
 let PL = [];
+function calcEma(candles, n) {
+  if (!candles || !candles.length) return [];
+  const k = 2 / (n + 1);
+  let v = candles[0].close;
+  return candles.map((c, i) => {
+    v = i === 0 ? c.close : c.close * k + v * (1 - k);
+    return {time: c.time, value: +v.toFixed(2)};
+  });
+}
 function layers() {
   const r = MD.read || {}, ch = r.chart || {};
   MV.setData(LAY.vwap ? (ch.vwap || []) : []);
+  if (ME15 && ME50) {
+    ME15.setData(LAY.ema ? calcEma(MD.candles, 15) : []);
+    ME50.setData(LAY.ema ? calcEma(MD.candles, 50) : []);
+  }
   SMK = (LAY.structure ? (ch.events || []).map(e => ({time: e.time, position: e.dir === "bull" ? "belowBar" : "aboveBar", color: e.dir === "bull" ? "#2f9e5f" : "#d6455d", shape: e.dir === "bull" ? "arrowUp" : "arrowDown", text: e.type})) : []); tmarks();
   PL.forEach(l => MS.removePriceLine(l)); PL = [];
   const lq = r.liquidity || {};
@@ -1007,6 +1056,63 @@ function rdraw() {
 
 window.labShow = (sym, strat, tf) => { TSTRAT = strat || "candidate"; TEXIT = ""; LAY.trades = true; MSYM = sym; MTF = tf || (isIdx(sym) ? "5m" : "1d"); $("modal").style.display = "flex"; $("tip").style.display = "none"; loadChart(); clearInterval(MQ); MQ = setInterval(liveCandle, 3000); };
 window.openChart = openChart;     // tiles and cards call it from their HTML
+
+// ---------- ORB + VWAP + RVOL (DIX) 1:1.5 R:R scanner ----------
+let ORB_DATA = null, ORB_FILT = "ALL", ORB_TF = "15m";
+function drawOrbScan() {
+  if (!ORB_DATA) return;
+  const rows = (ORB_DATA.rows || []).filter(r => ORB_FILT === "ALL" || r.dir === ORB_FILT);
+  const nf = ORB_DATA.nifty_pct != null ? ` · NIFTY ${pc(ORB_DATA.nifty_pct)} (${ORB_DATA.nifty_dir || ""})` : "";
+  $("orbmeta").textContent = `${ORB_DATA.scanned || 0} F&O stocks (${ORB_DATA.daily_trend_count || 0} in daily trend) · ${ORB_DATA.long_count || 0} Long · ${ORB_DATA.short_count || 0} Short${nf} · closed ${ORB_DATA.bar_time || "–"} · ${ORB_DATA.updated || ""}`;
+  $("orbfilt").querySelectorAll("button[data-f]").forEach(b => b.classList.toggle("on", b.dataset.f === ORB_FILT));
+  $("orbfilt").querySelectorAll("button[data-tf]").forEach(b => b.classList.toggle("on", b.dataset.tf === ORB_TF));
+  if (!rows.length) {
+    $("orbbody").innerHTML = ORB_DATA.loading
+      ? `<div class="empty">Waiting for live F&amp;O bars to finish loading…</div>`
+      : `<div class="empty">No ${ORB_TF} ORB + VWAP + RVOL (DIX) setups today${ORB_FILT !== "ALL" ? " for this filter" : ""}.</div>`;
+    if (ORB_DATA.loading) setTimeout(loadOrbScan, 4000);
+    return;
+  }
+  const f2 = v => Number(v).toLocaleString("en-IN", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+  const f0 = v => Number(v).toLocaleString("en-IN", {maximumFractionDigits: 0});
+  const stBadge = s => s === "SIGNAL" || s === "ACTIVE" ? "st" : s === "TARGET HIT" ? "up" : s === "STOPPED" ? "dn" : "done";
+  $("orbbody").innerHTML = `<table><thead><tr><th>Stock &amp; Sector</th><th>Side</th><th>Status</th><th>LTP</th><th>Entry</th><th>Stop-Loss</th><th>Target (1:1.5)</th><th>Lot &amp; ATM Strike</th><th>1-Lot (SL / Target)</th><th>RVOL</th><th>Signal (${ORB_TF})</th></tr></thead><tbody>` +
+    rows.map(r => `<tr data-s="${esc(r.sym)}">
+      <td><b>${esc(r.sym)}</b> <span class="muted" style="font-size:10.5px">${esc(r.sector)}${r.sector_pct != null ? ` (${pc(r.sector_pct, 1)})` : ""}</span></td>
+      <td><span class="sig ${r.dir === "LONG" ? "up" : "dn"}">${r.dir === "LONG" ? "▲ LONG" : "▼ SHORT"}</span></td>
+      <td><span class="sig ${stBadge(r.status)}">${esc(r.status)}</span></td>
+      <td>₹${f2(r.ltp)} <span class="${(r.pct || 0) >= 0 ? "up" : "down"}" style="font-size:10px">${pc(r.pct)}</span></td>
+      <td>₹${f2(r.entry)}</td>
+      <td class="down">₹${f2(r.stop)} <span class="muted" style="font-size:10px">(${r.risk_pct}%)</span></td>
+      <td class="up"><b>₹${f2(r.target)}</b></td>
+      <td>${r.lot ? `<b>Lot ${f0(r.lot)}</b>` : "–"}${r.strike ? ` · <b>${esc(r.strike)}</b>` : ""}${r.expiry ? ` <span class="muted" style="font-size:10px">${esc(r.expiry)}</span>` : ""}</td>
+      <td>${r.fut_risk != null ? `<span class="down">-₹${f0(r.fut_risk)}</span> <span class="muted">/</span> <span class="up"><b>+₹${f0(r.fut_reward)}</b></span>` : "–"}</td>
+      <td><b>${r.rvol != null ? Number(r.rvol).toFixed(1) + "×" : "–"}</b></td>
+      <td>${esc(r.sig_time)}</td>
+    </tr>`).join("") + `</tbody></table>`;
+  $("orbbody").querySelectorAll("tbody tr").forEach(tr => tr.onclick = () => window.labShow(tr.dataset.s, "ORB+VWAP+RVOL", ORB_TF));
+}
+$("orbfilt").addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.dataset.f) { ORB_FILT = b.dataset.f; drawOrbScan(); }
+  else if (b.dataset.tf) { ORB_TF = b.dataset.tf; loadOrbScan(); }
+});
+async function loadOrbScan() {
+  try {
+    const r = await fetch(`/api/scan/orb_dix?tf=${ORB_TF}`, {cache: "no-store"});
+    if (!r.ok) {
+      $("orbbody").innerHTML = `<div class="empty">ORB scanner endpoint returned HTTP ${r.status}. Restart <b>run.bat</b>.</div>`;
+      return;
+    }
+    ORB_DATA = await r.json();
+    drawOrbScan();
+  } catch (e) {
+    $("orbbody").innerHTML = `<div class="empty">Could not reach ORB scanner endpoint. Restart <b>run.bat</b> and refresh.</div>`;
+  }
+}
+loadOrbScan();
+setInterval(loadOrbScan, 20000);
 
 </script>
 </body>

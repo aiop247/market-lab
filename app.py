@@ -27,6 +27,9 @@ from lab import swing_live as SW
 from lab import research as RS
 from lab.strategies import STRATEGIES
 from lab import angel as AN
+from lab import telegram as TG
+from lab import ema_scan as ES
+from lab import orb_scan as OS
 
 ROOT = Path(__file__).resolve().parent
 PORT = int(os.environ.get("MARKETLAB_PORT", "8810"))
@@ -440,6 +443,14 @@ class Handler(SimpleHTTPRequestHandler):
             if u.path == "/api/rt/forget":
                 AN.forget_keys()
                 return self.send_json({"ok": True, **AN.public_status()})
+            if u.path == "/api/tg/save":
+                return self.send_json({"ok": True, **TG.save_config(body)})
+            if u.path == "/api/tg/test":
+                return self.send_json(TG.send_now(tag="Test Alert"))
+            if u.path == "/api/tg/test_ema":
+                return self.send_json(TG.send_ema_now(tag="5m Test"))
+            if u.path == "/api/tg/test_orb":
+                return self.send_json(TG.send_orb_now(tf=body.get("tf", "15m"), tag="ORB 1:1.5 Test"))
         except ValueError as e:
             return self.send_json({"ok": False, "error": str(e)}, 400)
         except Exception as e:
@@ -467,6 +478,22 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.send_json(AN.public_status())
             if u.path == "/api/rt/stream":
                 return self.stream()
+            # Telegram alerts
+            if u.path == "/api/tg/status":
+                return self.send_json(TG.public_status())
+            # 5m / 15m EMA 15/50 + ADX >= 25 F&O scanner
+            if u.path == "/api/scan/ema_adx":
+                return self.send_json(ES.scan(
+                    tf=q.get("tf", "5m"),
+                    lookback=int(q.get("lookback", "3")),
+                    min_adx=float(q.get("adx", "25")),
+                    strict=q.get("strict", "1") != "0",
+                    mtf=q.get("mtf", "1") != "0",
+                    closed_only=q.get("closed", "1") != "0",
+                ))
+            # ORB + VWAP + RVOL (DIX) 1:1.5 R:R scanner
+            if u.path == "/api/scan/orb_dix":
+                return self.send_json(OS.scan(tf=q.get("tf", "15m")))
             # Research note under the stock chart
             if u.path == "/api/research":
                 sym = q.get("sym", "").upper()
@@ -528,6 +555,8 @@ def boot():
         return sorted(s for s in syms if s not in AN.INDEX_TOKENS and s != "INDIAVIX" and not s.startswith("NIFTY"))[:990]
     threading.Thread(target=AN.run, args=(live_symbols,), kwargs={"log": log}, daemon=True).start()
     log("live prices: " + ("your Angel One account (real-time)" if AN.enabled() else "free public data (change it with the Live prices button)"))
+    threading.Thread(target=TG.run, kwargs={"log": log}, daemon=True).start()
+    log("telegram alerts: " + ("enabled" if TG.load_config()["enabled"] else "off"))
 
 
     def slow():

@@ -57,6 +57,7 @@ def sector_of(sym, industry):
 STATE = {"stocks": {}, "indices": {}, "meta": {}, "daily": {}, "daily_idx": {}, "industry": {}, "trail": {},
          "time": None, "errors": 0, "slow_until": 0}
 GOT, LOCK = {}, threading.Lock()
+TODAY_5M = {}
 
 
 def fno_list():
@@ -197,6 +198,7 @@ def cycle(stocks_too, structure):
                    "value_cr": nse.get("value_cr"), "ffmc": nse.get("ffmc", 0)}
             b = bars5(cl, opn)
             if b is not None:
+                TODAY_5M[s] = b
                 row["bars"] = [[round(float(x), 2) for x in r] for r in b[["open", "high", "low", "close"]].values]
             if dly:
                 row["pdh"], row["pdl"] = round(dly["pdh"], 2), round(dly["pdl"], 2)
