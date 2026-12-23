@@ -30,6 +30,7 @@ from lab import angel as AN
 from lab import telegram as TG
 from lab import ema_scan as ES
 from lab import orb_scan as OS
+from lab import st_scan as ST
 
 ROOT = Path(__file__).resolve().parent
 PORT = int(os.environ.get("MARKETLAB_PORT", "8810"))
@@ -451,6 +452,8 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.send_json(TG.send_ema_now(tag="5m Test"))
             if u.path == "/api/tg/test_orb":
                 return self.send_json(TG.send_orb_now(tf=body.get("tf", "15m"), tag="ORB 1:1.5 Test"))
+            if u.path == "/api/tg/test_st":
+                return self.send_json(TG.send_st_now(tag="5m ST(10,4) Test"))
         except ValueError as e:
             return self.send_json({"ok": False, "error": str(e)}, 400)
         except Exception as e:
@@ -494,6 +497,9 @@ class Handler(SimpleHTTPRequestHandler):
             # ORB + VWAP + RVOL (DIX) 1:1.5 R:R scanner
             if u.path == "/api/scan/orb_dix":
                 return self.send_json(OS.scan(tf=q.get("tf", "15m")))
+            # 5m VWAP + Supertrend(10,4) + Order Block + Money Flow scanner
+            if u.path == "/api/scan/st_smc":
+                return self.send_json(ST.scan(flips_only=q.get("flips", "1") != "0"))
             # Research note under the stock chart
             if u.path == "/api/research":
                 sym = q.get("sym", "").upper()

@@ -16,7 +16,7 @@ CACHE_PATH = M.DATA / "fno_meta.json"
 SCRIP_URL = "https://margincalculator.angelone.in/OpenAPI_File/files/OpenAPIScripMaster.json"
 NSE_LOTS_URL = "https://nsearchives.nseindia.com/content/fo/fo_mktlots.csv"
 _LOCK = threading.Lock()
-_MEM = {"t": 0.0, "data": None}
+_MEM = {"t": 0.0, "data": None, "refreshing": False}
 
 
 def _build_from_scrip():
@@ -81,41 +81,49 @@ def _build_from_nse_csv():
     return out
 
 
+def _refresh_sync():
+    data = None
+    try:
+        data = _build_from_scrip()
+    except Exception:
+        try:
+            data = _build_from_nse_csv()
+        except Exception:
+            pass
+    if data:
+        CACHE_PATH.parent.mkdir(parents=True, exist_ok=True)
+        tmp = CACHE_PATH.with_suffix(".tmp")
+        tmp.write_text(json.dumps(data), encoding="utf-8")
+        tmp.replace(CACHE_PATH)
+        with _LOCK:
+            _MEM.update(t=time.time(), data=data)
+    return data
+
+
+def _bg_refresh():
+    try:
+        _refresh_sync()
+    finally:
+        with _LOCK:
+            _MEM["refreshing"] = False
+
+
 def load(force=False):
     with _LOCK:
         if not force and _MEM["data"] is not None and time.time() - _MEM["t"] < 3600:
             return _MEM["data"]
-        if not force and CACHE_PATH.exists() and time.time() - CACHE_PATH.stat().st_mtime < 24 * 3600:
+        if not force and CACHE_PATH.exists():
             try:
                 data = json.loads(CACHE_PATH.read_text(encoding="utf-8"))
                 if isinstance(data, dict) and data:
                     _MEM.update(t=time.time(), data=data)
+                    if time.time() - CACHE_PATH.stat().st_mtime >= 24 * 3600 and not _MEM["refreshing"]:
+                        _MEM["refreshing"] = True
+                        threading.Thread(target=_bg_refresh, daemon=True).start()
                     return data
             except Exception:
                 pass
-        data = None
-        try:
-            data = _build_from_scrip()
-        except Exception:
-            try:
-                data = _build_from_nse_csv()
-            except Exception:
-                pass
-        if data:
-            CACHE_PATH.parent.mkdir(parents=True, exist_ok=True)
-            tmp = CACHE_PATH.with_suffix(".tmp")
-            tmp.write_text(json.dumps(data), encoding="utf-8")
-            tmp.replace(CACHE_PATH)
-            _MEM.update(t=time.time(), data=data)
-            return data
-        if CACHE_PATH.exists():
-            try:
-                data = json.loads(CACHE_PATH.read_text(encoding="utf-8"))
-                _MEM.update(t=time.time(), data=data)
-                return data
-            except Exception:
-                pass
-        return _MEM["data"] or {}
+    return _refresh_sync() or _MEM["data"] or {}
 
 
 def _fmt_strike(v):

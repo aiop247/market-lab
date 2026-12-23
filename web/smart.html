@@ -117,26 +117,27 @@ button.on{background:#eef2ff;border-color:var(--blue);color:var(--blue)}
 
 #tpanel .ton{width:100%;margin-top:6px;font:700 11.5px Inter,sans-serif;color:#fff;background:linear-gradient(90deg,#2563eb,#22a05a);border:0;border-radius:7px;padding:7px 8px;cursor:pointer;transition:transform .15s,box-shadow .15s}
 #tpanel .ton:hover{transform:translateY(-1px);box-shadow:0 6px 14px -8px rgba(37,99,235,.7)}
-#orbscan{margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
-#orbscan .ehd{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-#orbscan h2{margin:0;font:700 18px "Barlow Condensed",sans-serif;letter-spacing:.5px}
-#orbscan .esub{color:var(--muted);font-size:11px;font-family:Inter,system-ui,sans-serif}
-#orbscan .efilt{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
-#orbscan .efilt button{font:600 11px Inter,system-ui,sans-serif;padding:4px 10px;border-radius:16px}
-#orbscan .efilt button.on{background:#141a26;color:#fff;border-color:#141a26}
-#orbscan .etw{overflow-x:auto;margin-top:8px}
-#orbscan table{width:100%;border-collapse:collapse;font-size:11.5px}
-#orbscan th{font:700 10px Inter,system-ui,sans-serif;color:var(--muted);letter-spacing:.4px;text-align:right;padding:6px 8px;border-bottom:1px solid var(--line);text-transform:uppercase;white-space:nowrap}
-#orbscan th:first-child,#orbscan td:first-child,#orbscan th:nth-child(2),#orbscan td:nth-child(2){text-align:left}
-#orbscan td{padding:7px 8px;text-align:right;border-bottom:1px solid #eef1f5;white-space:nowrap}
-#orbscan tbody tr{cursor:pointer;transition:background .15s}
-#orbscan tbody tr:hover{background:#eef3fb}
-#orbscan .sig{display:inline-block;font:700 10.5px Inter,system-ui,sans-serif;border-radius:5px;padding:2px 7px}
-#orbscan .sig.up{background:var(--upbg);color:#17603a}
-#orbscan .sig.dn{background:var(--downbg);color:#9b1c2e}
-#orbscan .sig.st{background:#eef2ff;color:#2563eb}
-#orbscan .sig.done{background:#f1f4f8;color:#6b7385}
-#orbscan .empty{padding:14px 4px;color:var(--muted);font-family:Inter,system-ui,sans-serif;font-size:12px}
+#orbscan,#stscan{margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+#orbscan .ehd,#stscan .ehd{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#orbscan h2,#stscan h2{margin:0;font:700 18px "Barlow Condensed",sans-serif;letter-spacing:.5px}
+#orbscan .esub,#stscan .esub{color:var(--muted);font-size:11px;font-family:Inter,system-ui,sans-serif}
+#orbscan .efilt,#stscan .efilt{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+#orbscan .efilt button,#stscan .efilt button{font:600 11px Inter,system-ui,sans-serif;padding:4px 10px;border-radius:16px}
+#orbscan .efilt button.on,#stscan .efilt button.on{background:#141a26;color:#fff;border-color:#141a26}
+#orbscan .etw,#stscan .etw{overflow-x:auto;margin-top:8px}
+#orbscan table,#stscan table{width:100%;border-collapse:collapse;font-size:11.5px}
+#orbscan th,#stscan th{font:700 10px Inter,system-ui,sans-serif;color:var(--muted);letter-spacing:.4px;text-align:right;padding:6px 8px;border-bottom:1px solid var(--line);text-transform:uppercase;white-space:nowrap}
+#orbscan th:first-child,#orbscan td:first-child,#orbscan th:nth-child(2),#orbscan td:nth-child(2),
+#stscan th:first-child,#stscan td:first-child,#stscan th:nth-child(2),#stscan td:nth-child(2){text-align:left}
+#orbscan td,#stscan td{padding:7px 8px;text-align:right;border-bottom:1px solid #eef1f5;white-space:nowrap}
+#orbscan tbody tr,#stscan tbody tr{cursor:pointer;transition:background .15s}
+#orbscan tbody tr:hover,#stscan tbody tr:hover{background:#eef3fb}
+#orbscan .sig,#stscan .sig{display:inline-block;font:700 10.5px Inter,system-ui,sans-serif;border-radius:5px;padding:2px 7px}
+#orbscan .sig.up,#stscan .sig.up{background:var(--upbg);color:#17603a}
+#orbscan .sig.dn,#stscan .sig.dn{background:var(--downbg);color:#9b1c2e}
+#orbscan .sig.st,#stscan .sig.st{background:#eef2ff;color:#2563eb}
+#orbscan .sig.done,#stscan .sig.done{background:#f1f4f8;color:#6b7385}
+#orbscan .empty,#stscan .empty{padding:14px 4px;color:var(--muted);font-family:Inter,system-ui,sans-serif;font-size:12px}
 #rpt{margin-top:12px}
 .rp{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fff;animation:rpin .45s ease both}
 @keyframes rpin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -221,6 +222,19 @@ button.on{background:#eef2ff;border-color:var(--blue);color:var(--blue)}
       </div>
     </div>
     <div class="etw" id="orbbody"><div class="empty">Scanning ORB + VWAP + RVOL (DIX) setups…</div></div>
+  </section>
+  <section id="stscan">
+    <div class="ehd">
+      <h2>VWAP + SUPERTREND(10,4) + ORDER BLOCK + MONEY FLOW · 5m F&amp;O LIST</h2>
+      <span class="esub" id="stmeta">5-minute closed candles · VWAP + ST(10,4) + active OB + Buyers%/RVOL…</span>
+      <div class="efilt" id="stfilt">
+        <button type="button" data-flips="1" class="on" title="Show fresh Supertrend(10,4) flips vs all aligned stocks">Flips Only</button>
+        <button type="button" data-f="ALL" class="on">All</button>
+        <button type="button" data-f="LONG">▲ Long</button>
+        <button type="button" data-f="SHORT">▼ Short</button>
+      </div>
+    </div>
+    <div class="etw" id="stbody"><div class="empty">Scanning 5m VWAP + ST(10,4) + OB + Money Flow…</div></div>
   </section>
 </main>
 <div id="tip"></div>
@@ -707,15 +721,15 @@ load();     // the page's #hash belongs to the Sector Map below
 setInterval(load, 4000);
 
 // ---------- pop-up chart with the smart-money layers, live last candle ----------
-let MC, MS, MV, ME15, ME50, MD = null, MTF = "5m", MSYM = null, MQ = null;
-const LAY = {ob: true, fvg: true, structure: true, liquidity: true, vwap: true, ema: false};
-function openChart(sym, opts = {}) { MSYM = sym; MTF = opts.tf || (isIdx(sym) ? "5m" : "1d"); if (opts.ema != null) LAY.ema = !!opts.ema; $("modal").style.display = "flex"; $("tip").style.display = "none"; loadChart(); clearInterval(MQ); MQ = setInterval(liveCandle, 3000); }
+let MC, MS, MV, ME15, ME50, MSTU, MSTD, MD = null, MTF = "5m", MSYM = null, MQ = null;
+const LAY = {ob: true, fvg: true, structure: true, liquidity: true, vwap: true, st: false, ema: false};
+function openChart(sym, opts = {}) { MSYM = sym; MTF = opts.tf || (isIdx(sym) ? "5m" : "1d"); if (opts.ema != null) LAY.ema = !!opts.ema; if (opts.st != null) LAY.st = !!opts.st; $("modal").style.display = "flex"; $("tip").style.display = "none"; loadChart(); clearInterval(MQ); MQ = setInterval(liveCandle, 3000); }
 function closeChart() { $("modal").style.display = "none"; clearInterval(MQ); render(); }
 $("mx").onclick = closeChart; $("modal").onclick = e => { if (e.target.id === "modal") closeChart(); };
 addEventListener("keydown", e => { if (e.key === "Escape") closeChart(); });
 function bar() {
   $("mtfs").innerHTML = [["1m", "1m"], ["5m", "5m"], ["15m", "15m"], ["60m", "1H"], ["1d", "D"]].map(([k, l]) => `<button data-tf="${k}" class="${k === MTF ? "on" : ""}">${l}</button>`).join(" ");
-  $("mlay").innerHTML = [["ob", "Order block"], ["fvg", "Fair value gaps"], ["structure", "Structure"], ["liquidity", "Liquidity"], ["vwap", "VWAP"], ["ema", "EMA 15/50"], ["trades", "Trades"]].map(([k, l]) => `<button data-l="${k}" class="${LAY[k] ? "on" : ""}">${l}</button>`).join(" ");
+  $("mlay").innerHTML = [["ob", "Order block"], ["fvg", "Fair value gaps"], ["structure", "Structure"], ["liquidity", "Liquidity"], ["vwap", "VWAP"], ["st", "ST 10,4"], ["ema", "EMA 15/50"], ["trades", "Trades"]].map(([k, l]) => `<button data-l="${k}" class="${LAY[k] ? "on" : ""}">${l}</button>`).join(" ");
 }
 $("mtfs").onclick = e => { if (e.target.dataset.tf) { MTF = e.target.dataset.tf; loadChart(); } };
 $("mlay").onclick = e => { const k = e.target.dataset.l; if (k) { LAY[k] = !LAY[k]; bar(); layers(); if (k === "trades") tload(); } };
@@ -738,6 +752,8 @@ async function loadChart() {
     MV = MC.addLineSeries({color: "#3b5bdb", lineWidth: 1, lineStyle: 2, priceLineVisible: false, lastValueVisible: false});
     ME15 = MC.addLineSeries({color: "#f59e0b", lineWidth: 1.5, priceLineVisible: false, lastValueVisible: false});
     ME50 = MC.addLineSeries({color: "#7c3aed", lineWidth: 1.5, priceLineVisible: false, lastValueVisible: false});
+    MSTU = MC.addLineSeries({color: "#16a34a", lineWidth: 2, priceLineVisible: false, lastValueVisible: false});
+    MSTD = MC.addLineSeries({color: "#dc2626", lineWidth: 2, priceLineVisible: false, lastValueVisible: false});
     new ResizeObserver(() => MC.applyOptions({width: $("mc").clientWidth, height: $("mc").clientHeight})).observe($("mc"));
     requestAnimationFrame(over);
   }
@@ -773,12 +789,36 @@ function calcEma(candles, n) {
     return {time: c.time, value: +v.toFixed(2)};
   });
 }
+function calcSupertrend(candles, period = 10, mult = 4.0) {
+  if (!candles || candles.length < 2) return {up: [], dn: []};
+  let rma = candles[0].high - candles[0].low, fu = 0, fd = 0, dir = 1;
+  const alpha = 1 / period, up = [], dn = [];
+  candles.forEach((b, i) => {
+    const pc = i ? candles[i - 1].close : b.close;
+    const tr = Math.max(b.high - b.low, Math.abs(b.high - pc), Math.abs(b.low - pc));
+    rma = i === 0 ? tr : tr * alpha + rma * (1 - alpha);
+    const hl2 = (b.high + b.low) / 2, u0 = hl2 - mult * rma, d0 = hl2 + mult * rma;
+    if (i === 0) { fu = u0; fd = d0; dir = 1; }
+    else {
+      fu = candles[i - 1].close > fu ? Math.max(u0, fu) : u0;
+      fd = candles[i - 1].close < fd ? Math.min(d0, fd) : d0;
+      dir = b.close > fd ? 1 : b.close < fu ? -1 : dir;
+    }
+    if (dir > 0) up.push({time: b.time, value: +fu.toFixed(2)});
+    else dn.push({time: b.time, value: +fd.toFixed(2)});
+  });
+  return {up, dn};
+}
 function layers() {
   const r = MD.read || {}, ch = r.chart || {};
   MV.setData(LAY.vwap ? (ch.vwap || []) : []);
   if (ME15 && ME50) {
     ME15.setData(LAY.ema ? calcEma(MD.candles, 15) : []);
     ME50.setData(LAY.ema ? calcEma(MD.candles, 50) : []);
+  }
+  if (MSTU && MSTD) {
+    const st = LAY.st ? calcSupertrend(MD.candles, 10, 4.0) : {up: [], dn: []};
+    MSTU.setData(st.up); MSTD.setData(st.dn);
   }
   SMK = (LAY.structure ? (ch.events || []).map(e => ({time: e.time, position: e.dir === "bull" ? "belowBar" : "aboveBar", color: e.dir === "bull" ? "#2f9e5f" : "#d6455d", shape: e.dir === "bull" ? "arrowUp" : "arrowDown", text: e.type})) : []); tmarks();
   PL.forEach(l => MS.removePriceLine(l)); PL = [];
@@ -1113,6 +1153,65 @@ async function loadOrbScan() {
 }
 loadOrbScan();
 setInterval(loadOrbScan, 20000);
+
+// ---------- 5m VWAP + Supertrend(10,4) + Order Block + Money Flow scanner ----------
+let ST_DATA = null, ST_FILT = "ALL", ST_FLIPS = true;
+function drawStScan() {
+  if (!ST_DATA) return;
+  const rows = (ST_DATA.rows || []).filter(r => ST_FILT === "ALL" || r.dir === ST_FILT);
+  const nf = ST_DATA.nifty_pct != null ? ` · NIFTY ${pc(ST_DATA.nifty_pct)}` : "";
+  const mode = ST_FLIPS ? "Fresh ST(10,4) Flips" : "All Aligned";
+  $("stmeta").textContent = `${ST_DATA.scanned || 0} F&O stocks · ${ST_DATA.long_count || 0} Long · ${ST_DATA.short_count || 0} Short${nf} · ${mode} · closed ${ST_DATA.bar_time || "–"} · ${ST_DATA.updated || ""}`;
+  $("stfilt").querySelectorAll("button[data-f]").forEach(b => b.classList.toggle("on", b.dataset.f === ST_FILT));
+  const fb = $("stfilt").querySelector("button[data-flips]");
+  if (fb) fb.classList.toggle("on", ST_FLIPS);
+  if (!rows.length) {
+    $("stbody").innerHTML = ST_DATA.loading
+      ? `<div class="empty">Waiting for live 5m F&amp;O bars to finish loading…</div>`
+      : `<div class="empty">No 5m VWAP + ST(10,4) + Order Block + Money Flow setups (${mode}) today${ST_FILT !== "ALL" ? " for this filter" : ""}.</div>`;
+    if (ST_DATA.loading) setTimeout(loadStScan, 4000);
+    return;
+  }
+  const f2 = v => Number(v).toLocaleString("en-IN", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+  const f0 = v => Number(v).toLocaleString("en-IN", {maximumFractionDigits: 0});
+  const stBadge = s => s === "SIGNAL" || s === "ACTIVE" ? "st" : s === "TARGET HIT" ? "up" : s === "STOPPED" ? "dn" : "done";
+  $("stbody").innerHTML = `<table><thead><tr><th>Stock &amp; Sector</th><th>Side</th><th>Status</th><th>LTP</th><th>Entry</th><th>Stop-Loss</th><th>Target (1:1.5)</th><th>Lot &amp; ATM Strike</th><th>1-Lot (SL / Target)</th><th>OB Zone · Money Flow</th><th>Signal (5m)</th></tr></thead><tbody>` +
+    rows.map(r => `<tr data-s="${esc(r.sym)}">
+      <td><b>${esc(r.sym)}</b> <span class="muted" style="font-size:10.5px">${esc(r.sector)}${r.sector_pct != null ? ` (${pc(r.sector_pct, 1)})` : ""}</span></td>
+      <td><span class="sig ${r.dir === "LONG" ? "up" : "dn"}">${r.dir === "LONG" ? "▲ LONG" : "▼ SHORT"}</span></td>
+      <td><span class="sig ${stBadge(r.status)}">${esc(r.status)}</span></td>
+      <td>₹${f2(r.ltp)} <span class="${(r.pct || 0) >= 0 ? "up" : "down"}" style="font-size:10px">${pc(r.pct)}</span></td>
+      <td>₹${f2(r.entry)}</td>
+      <td class="down">₹${f2(r.stop)} <span class="muted" style="font-size:10px">(${r.risk_pct}%)</span></td>
+      <td class="up"><b>₹${f2(r.target)}</b></td>
+      <td>${r.lot ? `<b>Lot ${f0(r.lot)}</b>` : "–"}${r.strike ? ` · <b>${esc(r.strike)}</b>` : ""}${r.expiry ? ` <span class="muted" style="font-size:10px">${esc(r.expiry)}</span>` : ""}</td>
+      <td>${r.fut_risk != null ? `<span class="down">-₹${f0(r.fut_risk)}</span> <span class="muted">/</span> <span class="up"><b>+₹${f0(r.fut_reward)}</b></span>` : "–"}</td>
+      <td>OB ${f2(r.ob_lo)}–${f2(r.ob_hi)} <span class="muted">· Buyers <b>${r.buyers_pct}%</b> · ${Number(r.rvol).toFixed(1)}×</span></td>
+      <td>${esc(r.sig_time)}</td>
+    </tr>`).join("") + `</tbody></table>`;
+  $("stbody").querySelectorAll("tbody tr").forEach(tr => tr.onclick = () => openChart(tr.dataset.s, {tf: "5m", st: true}));
+}
+$("stfilt").addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.dataset.f) { ST_FILT = b.dataset.f; drawStScan(); }
+  else if (b.dataset.flips) { ST_FLIPS = !ST_FLIPS; loadStScan(); }
+});
+async function loadStScan() {
+  try {
+    const r = await fetch(`/api/scan/st_smc?flips=${ST_FLIPS ? 1 : 0}`, {cache: "no-store"});
+    if (!r.ok) {
+      $("stbody").innerHTML = `<div class="empty">ST(10,4) scanner endpoint returned HTTP ${r.status}. Restart <b>run.bat</b>.</div>`;
+      return;
+    }
+    ST_DATA = await r.json();
+    drawStScan();
+  } catch (e) {
+    $("stbody").innerHTML = `<div class="empty">Could not reach ST(10,4) scanner endpoint. Restart <b>run.bat</b> and refresh.</div>`;
+  }
+}
+loadStScan();
+setInterval(loadStScan, 20000);
 
 </script>
 </body>

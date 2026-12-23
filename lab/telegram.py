@@ -24,6 +24,7 @@ DEFAULTS = {
     "summary_sec": 900,     # periodic summary every 15 minutes during market hours
     "ema_alerts": False,    # off by default (ORB+VWAP+RVOL DIX is primary)
     "orb_alerts": True,     # send ORB+VWAP+RVOL (DIX) 1:1.5 alerts
+    "st_alerts": True,      # send 5m VWAP + ST(10,4) + OB + Money Flow alerts
 }
 
 STATUS = {
@@ -57,6 +58,7 @@ def load_config():
     cfg["summary_sec"] = max(60, int(cfg.get("summary_sec") or 900))
     cfg["ema_alerts"] = bool(cfg.get("ema_alerts", False))
     cfg["orb_alerts"] = bool(cfg.get("orb_alerts", True))
+    cfg["st_alerts"] = bool(cfg.get("st_alerts", True))
     return cfg
 
 
@@ -96,6 +98,7 @@ def public_status():
         "summary_sec": cfg["summary_sec"],
         "ema_alerts": cfg["ema_alerts"],
         "orb_alerts": cfg["orb_alerts"],
+        "st_alerts": cfg["st_alerts"],
         "state": STATUS["state"],
         "last_sent": STATUS["last_sent"],
         "last_error": STATUS["last_error"],
@@ -291,6 +294,59 @@ def send_orb_now(tf="15m", tag="1:1.5 Test"):
     return {"ok": True, "count": len(rows), "symbols": [r["sym"] for r in rows], **public_status()}
 
 
+def format_st_message(rows, tag="5m ST(10,4)", nifty_pct=None):
+    now = M.now_ist().strftime("%H:%M IST")
+    n_s = f" · NIFTY: {nifty_pct:+.2f}%" if nifty_pct is not None else ""
+    longs = [r for r in rows if r["dir"] == "LONG"]
+    shorts = [r for r in rows if r["dir"] == "SHORT"]
+    lines = [
+        f"🔥 <b>VWAP + ST(10,4) + OB + Money Flow ({html.escape(tag)})</b>",
+        f"🕒 {now}{n_s} · 5m · Target 1:1.5 R:R",
+    ]
+    def _line(r):
+        sym = html.escape(r["sym"])
+        pct_s = f" ({r['pct']:+.2f}%)" if r.get("pct") is not None else ""
+        sec = html.escape(r.get("sector") or "")
+        sp = f" {r['sector_pct']:+.2f}%" if r.get("sector_pct") is not None else ""
+        sec_txt = f" · {sec}{sp}" if sec else ""
+        lot_txt = f"Lot {r['lot']}" if r.get("lot") else ""
+        st_txt = f" · ATM: <b>{html.escape(r['strike'])}</b>" + (f" ({html.escape(r['expiry'])})" if r.get("expiry") else "") if r.get("strike") else ""
+        pnl_txt = f" · 1-Lot: -₹{r['fut_risk']:,} / +₹{r['fut_reward']:,}" if r.get("fut_risk") is not None else ""
+        fno_line = f"\n  {lot_txt}{st_txt}{pnl_txt}" if (lot_txt or st_txt) else ""
+        return (
+            f"• <b>{sym}</b>  ₹{r['ltp']:,.2f}{pct_s}{sec_txt}\n"
+            f"  Entry ₹{r['entry']:,.2f} · SL ₹{r['stop']:,.2f} · <b>T ₹{r['target']:,.2f}</b> (Risk {r['risk_pct']:.2f}%)"
+            f"{fno_line}\n"
+            f"  ST(10,4) ₹{r['st_line']:,.2f} · OB ₹{r['ob_lo']:,.2f}–{r['ob_hi']:,.2f} · Buyers {r['buyers_pct']}% · RVOL {r['rvol']:.1f}× · {html.escape(r['sig_time'])}"
+        )
+    if longs:
+        lines.append("")
+        lines.append(f"🟢 <b>LONG ({len(longs)})</b>")
+        lines.extend(_line(r) for r in longs[:10])
+    if shorts:
+        lines.append("")
+        lines.append(f"🔴 <b>SHORT ({len(shorts)})</b>")
+        lines.extend(_line(r) for r in shorts[:10])
+    return "\n".join(lines)
+
+
+def send_st_now(tag="5m ST(10,4) Test"):
+    cfg = load_config()
+    if not cfg["bot_token"] or not cfg["chat_id"]:
+        raise ValueError("Configure your Telegram bot token and chat ID first.")
+    from . import st_scan
+    res = st_scan.scan(flips_only=True)
+    rows = res.get("rows") or []
+    if not rows:
+        return {"ok": True, "count": 0, "message": "No 5m VWAP + ST(10,4) + OB + Money Flow flips today.", **public_status()}
+    msg = format_st_message(rows, tag=tag, nifty_pct=res.get("nifty_pct"))
+    send_telegram(cfg["bot_token"], cfg["chat_id"], msg)
+    STATUS["last_sent"] = M.now_ist().strftime("%Y-%m-%d %H:%M:%S IST")
+    STATUS["last_error"] = None
+    STATUS["sent_count"] += 1
+    return {"ok": True, "count": len(rows), "symbols": [r["sym"] for r in rows], **public_status()}
+
+
 def send_now(tag="Manual Test"):
     cfg = load_config()
     if not cfg["bot_token"] or not cfg["chat_id"]:
@@ -312,8 +368,10 @@ def run(log=print):
     prev_g, prev_l = set(), set()
     seen_crosses = set()
     seen_orb = set()
+    seen_st = set()
     first_ema_scan = True
     first_orb_scan = True
+    first_st_scan = True
     last_sent_ts = 0.0
     last_day = None
     close_sent_day = None
@@ -334,8 +392,10 @@ def run(log=print):
                 prev_g, prev_l = set(), set()
                 seen_crosses = set()
                 seen_orb = set()
+                seen_st = set()
                 first_ema_scan = True
                 first_orb_scan = True
+                first_st_scan = True
                 last_sent_ts = 0.0
 
             is_open = M.is_open()
@@ -426,6 +486,29 @@ def run(log=print):
                         STATUS["sent_count"] += 1
                         log(f"telegram: sent ORB {tf_orb} ({', '.join(r['sym'] + ' ' + r['dir'] for r in fresh_orb)})")
                 first_orb_scan = False
+
+            if is_open and cfg["st_alerts"]:
+                from . import st_scan
+                today_start = now.replace(hour=9, minute=15, second=0, microsecond=0).timestamp()
+                str_res = st_scan.scan(flips_only=True)
+                fresh_st = []
+                for r in str_res.get("rows") or []:
+                    key = (r["sym"], r["dir"], r["sig_ts"])
+                    if key in seen_st:
+                        continue
+                    seen_st.add(key)
+                    if r["sig_ts"] < today_start or r["status"] not in ("SIGNAL", "ACTIVE"):
+                        continue
+                    if first_st_scan and (now_ts - r["sig_ts"] > 900):
+                        continue
+                    fresh_st.append(r)
+                first_st_scan = False
+                if fresh_st:
+                    send_telegram(cfg["bot_token"], cfg["chat_id"], format_st_message(fresh_st, tag="5m Live", nifty_pct=str_res.get("nifty_pct")))
+                    STATUS["last_sent"] = now.strftime("%Y-%m-%d %H:%M:%S IST")
+                    STATUS["last_error"] = None
+                    STATUS["sent_count"] += 1
+                    log(f"telegram: sent ST(10,4) ({', '.join(r['sym'] + ' ' + r['dir'] for r in fresh_st)})")
         except Exception as e:
             STATUS["state"] = "error"
             STATUS["last_error"] = str(e)[:160]

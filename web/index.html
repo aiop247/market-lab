@@ -178,6 +178,7 @@ html.dark{filter:invert(.92) hue-rotate(180deg)}
    <div class="now" id="tgnow">Checking…</div>
    <label class="chk"><input id="tg-en" name="enabled" type="checkbox"> Enable automatic alerts during NSE market hours (09:15–15:30 IST)</label>
    <label class="chk"><input id="tg-orb" name="orb_alerts" type="checkbox"> Also alert on ORB + VWAP + RVOL (DIX · 1:1.5) setups</label>
+   <label class="chk"><input id="tg-st" name="st_alerts" type="checkbox"> Also alert on 5m VWAP + ST(10,4) + OB + Money Flow</label>
    <label for="tg-chat">Telegram Chat ID</label>
    <input id="tg-chat" name="chat_id" type="text" placeholder="-100... or user/group chat id">
    <label for="tg-tok">Bot Token <span style="font-weight:400;color:#6b7487">(leave blank to keep saved token)</span></label>
@@ -200,6 +201,7 @@ html.dark{filter:invert(.92) hue-rotate(180deg)}
     <button class="btn p" id="tg-save" type="submit">Save settings</button>
     <button class="btn" id="tg-test" type="button">Send Top 3 test</button>
     <button class="btn" id="tg-test-orb" type="button">Send ORB 1:1.5 test</button>
+    <button class="btn" id="tg-test-st" type="button">Send ST(10,4) test</button>
    </div>
   </form>
  </div>
@@ -349,6 +351,7 @@ window.RT = {};
     $("tgtxt").textContent = s.enabled ? `Telegram ON (${s.sent_count || 0})` : "Telegram OFF";
     $("tg-en").checked = !!s.enabled;
     $("tg-orb").checked = s.orb_alerts !== false;
+    $("tg-st").checked = s.st_alerts !== false;
     $("tg-chat").value = s.chat_id || "";
     $("tg-rank").value = s.rank_by || "pct";
     $("tg-cool").value = s.cooldown_sec || 180;
@@ -369,6 +372,7 @@ window.RT = {};
       const payload = {
         enabled: $("tg-en").checked,
         orb_alerts: $("tg-orb").checked,
+        st_alerts: $("tg-st").checked,
         chat_id: $("tg-chat").value,
         rank_by: $("tg-rank").value,
         cooldown_sec: Number($("tg-cool").value) || 180,
@@ -397,6 +401,16 @@ window.RT = {};
       const d = await post("/api/tg/test_orb", {tf: "15m"});
       draw(d);
       say(d.count ? `Sent ${d.count} ORB setup(s): ${(d.symbols || []).join(", ")}` : (d.message || "No ORB setups right now."), true);
+    } catch (err) { say(err.message, false); }
+    b.disabled = false;
+  });
+  $("tg-test-st").addEventListener("click", async () => {
+    const b = $("tg-test-st");
+    b.disabled = true; say("Checking 5m VWAP + ST(10,4) + OB + Money Flow…", true);
+    try {
+      const d = await post("/api/tg/test_st", {});
+      draw(d);
+      say(d.count ? `Sent ${d.count} ST(10,4) setup(s): ${(d.symbols || []).join(", ")}` : (d.message || "No 5m ST(10,4) setups right now."), true);
     } catch (err) { say(err.message, false); }
     b.disabled = false;
   });
